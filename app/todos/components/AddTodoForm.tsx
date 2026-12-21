@@ -1,16 +1,27 @@
 "use client";
-
 import { useState } from "react";
+type AddTodoFormProps = { onAdd: (title: string) => Promise<void> };
 
-export function AddTodoForm() {
-    const [title, setTitle] = useState<string>("");
-    return (
-    <section>
-        <label>新しいTODO
-            <input value={title} onChange={(event) => setTitle(event.target.value)} />
-        </label>
-        <p>入力中：{title}</p>
-        <p>今回は入力の確認まで。追加・保存は第15回で行う。</p>
-    </section>
-    );
+export function AddTodoForm({ onAdd }: AddTodoFormProps) {
+const [title, setTitle] = useState<string>("");
+const [error, setError] = useState<string>("");
+return (
+<form onSubmit={async (event) => {
+event.preventDefault();
+setError("");
+try {
+    onAdd(title);
+    setTitle("");
+} catch {
+setError("追加できなかった");
+}
+}}>
+<label>新しいTODO
+<input value={title} required
+onChange={(event) => setTitle(event.target.value)} />
+</label>
+<button type="submit">追加</button>
+{error && <p>{error}</p>}
+</form>
+);
 }
